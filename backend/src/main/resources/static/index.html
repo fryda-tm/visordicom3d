@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serie DICOM</title>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Serie DICOM</h1>
+
+      <!-- Bloque 1: datos de la serie (aparecen una sola vez) -->
+      <p>UID de la serie: <span id="uid">—</span></p>
+      <p>Modalidad: <span id="modalidad">—</span></p>
+      <p>Total de cortes: <span id="total">—</span></p>
+      <p id="estado">Cargando…</p>
+
+      <!-- Bloque 2: la tabla de cortes -->
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre del archivo</th>
+            <th>Número</th>
+            <th>Posición z (mm)</th>
+          </tr>
+        </thead>
+        <tbody id="cortes"></tbody>
+      </table>
+    </main>
+  </body>
+</html>

@@ -46,7 +46,20 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>org.dcm4che</groupId>
+			<artifactId>dcm4che-core</artifactId>
+			<version>5.35.2</version>
+		</dependency>
 	</dependencies>
+
+	<repositories>
+		<repository>
+			<id>dcm4che</id>
+			<name>dcm4che Repository</name>
+			<url>https://maven.dcm4che.org/</url>
+		</repository>
+	</repositories>
 
 	<build>
 		<plugins>
