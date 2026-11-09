@@ -5,8 +5,15 @@ import io.github.frydatm.visordicom3d.model.Serie;
 import org.dcm4che3.data.Attributes;
 import org.dcm4che3.data.Tag;
 import org.dcm4che3.io.DicomInputStream;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -52,6 +59,36 @@ public class SerieService {
         try (DicomInputStream dis = new DicomInputStream(archivo)) {
             dis.readFileMetaInformation();
             return dis.readDataset();
+        }
+    }
+
+    // Bloque E: el corte n → los bytes de su PNG
+    public byte[] leerCortePng(int numero) throws IOException {
+        File archivo = buscarArchivo(numero);
+        BufferedImage imagen = leerImagen(archivo);
+        ByteArrayOutputStream salida = new ByteArrayOutputStream();
+        ImageIO.write(imagen, "png", salida);
+        return salida.toByteArray();
+    }
+
+    // Bloque F: busca qué archivo tiene ese número; si ninguno, responde 404
+    private File buscarArchivo(int numero) throws IOException {
+        for (Corte corte : leerSerie().cortes()) {
+            if (corte.numero() == numero) {
+                return new File(CARPETA, corte.nombre());
+            }
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el corte " + numero);
+    }
+
+    // Bloque G: dcm4che lee los píxeles y aplica el rescale y la ventana del archivo
+    private BufferedImage leerImagen(File archivo) throws IOException {
+        ImageReader lector = ImageIO.getImageReadersByFormatName("DICOM").next();
+        try (ImageInputStream entrada = ImageIO.createImageInputStream(archivo)) {
+            lector.setInput(entrada);
+            return lector.read(0);
+        } finally {
+            lector.dispose();
         }
     }
 }

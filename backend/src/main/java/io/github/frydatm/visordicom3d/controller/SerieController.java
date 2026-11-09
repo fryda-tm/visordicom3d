@@ -2,7 +2,9 @@ package io.github.frydatm.visordicom3d.controller;
 
 import io.github.frydatm.visordicom3d.model.Serie;
 import io.github.frydatm.visordicom3d.service.SerieService;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
@@ -21,5 +23,11 @@ public class SerieController {
     @GetMapping("/serie") //cuando llegue una petición GET a la ruta /serie, ejecuta el método de abajo
     public Serie serie() throws IOException {
         return serieService.leerSerie();
+    }
+
+    // Bloque C: GET /serie/cortes/180/imagen → el corte 180 como imagen PNG
+    @GetMapping(value = "/serie/cortes/{numero}/imagen", produces = MediaType.IMAGE_PNG_VALUE)
+    public byte[] imagenCorte(@PathVariable int numero) throws IOException {
+        return serieService.leerCortePng(numero);
     }
 }
