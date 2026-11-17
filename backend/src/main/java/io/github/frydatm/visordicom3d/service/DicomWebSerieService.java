@@ -76,4 +76,38 @@ public class DicomWebSerieService {
                 cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
         return respuesta.body();
     }
+
+    // Bloque F: la imagen de un corte (WADO-RS)
+    public byte[] leerCortePng(int numero) throws IOException, InterruptedException {
+        String uid = buscarUid(numero);
+        if (uid == null) {
+            return null;                                   // ese número no está en la serie
+        }
+        String url = SERVIDOR + "/studies/" + STUDY_UID + "/series/" + SERIES_UID
+                + "/instances/" + uid + "/rendered";
+        return pedirBytes(url);
+    }
+
+    private String buscarUid(int numero) throws IOException, InterruptedException {
+        for (Corte corte : leerSerie().cortes()) {        // reutilizo lo de A5.2.2
+            if (corte.numero() == numero) {
+                return corte.nombre();                     // aquí guardé el SOPInstanceUID
+            }
+        }
+        return null;
+    }
+
+    // Bloque G: el GET que trae bytes (mi PruebaBytes hecho método)
+    private byte[] pedirBytes(String url) throws IOException, InterruptedException {
+        HttpRequest peticion = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Accept", "image/png")
+                .build();
+        HttpResponse<byte[]> respuesta =
+                cliente.send(peticion, HttpResponse.BodyHandlers.ofByteArray());
+        if (respuesta.statusCode() != 200) {
+            throw new IOException("Orthanc respondió " + respuesta.statusCode() + " a " + url);
+        }
+        return respuesta.body();
+    }
 }

@@ -3,7 +3,7 @@ async function cargarSerie() {
   const estado = document.getElementById("estado");
 
   try {
-    const r = await fetch("http://localhost:8080/serie");
+    const r = await fetch("/dicomweb/serie");
     if (!r.ok) throw new Error(`Error HTTP: ${r.status}`);
     const serie = await r.json();
 
