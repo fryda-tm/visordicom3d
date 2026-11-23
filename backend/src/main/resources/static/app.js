@@ -29,14 +29,16 @@ async function cargarSerie() {
     estado.textContent = `No se pudo cargar la serie: ${e.message}`;
   }
 }
+
 // Bloque 4: recorrer los cortes
-let corteActual = 200;
+let corteActual = 1;
 let totalCortes = 1;   // se actualiza cuando llega la serie
 
 function mostrarCorte(n) {
   document.getElementById("imagenCorte").src = `/dicomweb/serie/cortes/${n}/imagen`;
   document.getElementById("numeroCorte").textContent = n;
   document.getElementById("deslizador").value = n;
+  document.getElementById("imagenCorte").alt = "Corte " + n + " de la serie";
 }
 
 document.getElementById("anterior").addEventListener("click", () => {
@@ -48,10 +50,14 @@ document.getElementById("siguiente").addEventListener("click", () => {
   if (corteActual < totalCortes) corteActual = corteActual + 1;
   mostrarCorte(corteActual);
 });
+
 const deslizador = document.getElementById("deslizador");
 
 deslizador.addEventListener("input", () => {
   corteActual = Number(deslizador.value);
   mostrarCorte(corteActual);
 });
+
+// Al abrir la página: mostrar el corte inicial y pedir la serie
+mostrarCorte(corteActual);
 cargarSerie();

@@ -16,12 +16,12 @@
       <p>Total de cortes: <span id="total">—</span></p>
       <p id="estado">Cargando…</p>
 
-      <!-- Un corte de la serie como imagen: el navegador la pide solo a esta dirección -->
-      <h2>Corte <span id="numeroCorte">200</span> de <span id="totalCortes">—</span></h2>
+      <!-- El corte actual: empieza en el 1 y app.js lo cambia con mostrarCorte(n) -->
+      <h2>Corte <span id="numeroCorte">1</span> de <span id="totalCortes">—</span></h2>
       <button id="anterior">◀ Anterior</button>
       <button id="siguiente">Siguiente ▶</button>
-      <input type="range" id="deslizador" min="1" max="361" value="200">
-      <img id="imagenCorte" src="/dicomweb/serie/cortes/200/imagen" alt="Corte 200 de la serie" width="512" height="512">
+      <input type="range" id="deslizador" min="1" max="361" value="1">
+      <img id="imagenCorte" src="/dicomweb/serie/cortes/1/imagen" alt="Corte 1 de la serie" width="512" height="512">
 
       <!-- Bloque 2: la tabla de cortes -->
       <table>
