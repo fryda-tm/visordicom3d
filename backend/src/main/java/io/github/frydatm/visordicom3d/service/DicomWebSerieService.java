@@ -19,9 +19,9 @@ import java.util.List;
 @Service
 public class DicomWebSerieService {
 
-    // Bloque A: a quién le pido y con qué herramientas
+    // Bloque A: a quién le pido y con qué herramientas, ahor ale estoy pidiendo al servidor local de orthanc
     private static final String SERVIDOR =
-            "https://orthanc.uclouvain.be/demo/dicom-web";
+            "http://localhost:8042/dicom-web";
     private static final String STUDY_UID =
             "2.16.840.1.113669.632.20.1211.10000098591";
     private static final String SERIES_UID =
