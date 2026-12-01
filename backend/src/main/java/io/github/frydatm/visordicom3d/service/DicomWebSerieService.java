@@ -47,6 +47,7 @@ public class DicomWebSerieService {
 
         JsonNode primera = instancias.get(0);
         return new Serie(
+                STUDY_UID,
                 SERIES_UID,
                 valor(primera, "00080060").asString(),
                 cortes.size(),

@@ -39,6 +39,7 @@ public class SerieService {
 
         Attributes primero = leerDatos(archivos[0]);
         return new Serie(
+                primero.getString(Tag.StudyInstanceUID),
                 primero.getString(Tag.SeriesInstanceUID),
                 primero.getString(Tag.Modality),
                 cortes.size(),

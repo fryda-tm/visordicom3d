@@ -1,0 +1,23 @@
+{
+  "name": "visor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@vitejs/devtools": "^0.8.3",
+    "@vitejs/devtools-rolldown": "^0.8.3",
+    "@vitejs/devtools-vite": "^0.8.3",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "@cornerstonejs/core": "^5.24.0",
+    "@cornerstonejs/dicom-image-loader": "^5.24.0",
+    "@cornerstonejs/tools": "^5.24.0",
+    "events": "^3.3.0"
+  }
+}

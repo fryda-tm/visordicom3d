@@ -8,6 +8,7 @@ import java.util.List;
  * Composición: los cortes no existen fuera de su serie. 
  */
 public record Serie(
+        String studyInstanceUid,
         String seriesInstanceUid,  // (0020,000E) identifica la serie
         String modalidad,          // (0008,0060) CT, MR...
         int totalCortes,
