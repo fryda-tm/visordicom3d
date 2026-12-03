@@ -9,7 +9,15 @@
   <body>
     <h1>Visor DICOM</h1>
     <p id="estado">Cargando…</p>
+    <div>
+      <button id="btnVentana">Ventana</button>
+      <button id="btnDesplazar">Desplazar</button>
+    </div>
     <div id="visor" style="width: 512px; height: 512px; background: black;"></div>
+    <div>
+    <input id="barraCortes" type="range" min="0" value="0" style="width: 512px;" />
+    <span id="numCorte"></span>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
