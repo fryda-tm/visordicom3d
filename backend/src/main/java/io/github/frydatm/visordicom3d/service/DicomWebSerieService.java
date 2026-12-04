@@ -43,7 +43,7 @@ public class DicomWebSerieService {
         for (JsonNode instancia : instancias) {
             cortes.add(leerCorte(instancia));
         }
-        cortes.sort(Comparator.comparingInt(Corte::numero));
+        cortes.sort(Comparator.comparingDouble(Corte::z));
 
         JsonNode primera = instancias.get(0);
         return new Serie(
