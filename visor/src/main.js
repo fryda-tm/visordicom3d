@@ -19,7 +19,10 @@ async function main() {
   iniciarHerramientas()
 
   // 2. Mi endpoint: la lista de cortes (ya ordenada) y los UID
-  const respuestaSerie = await fetch('/dicomweb/serie')
+  const parametros = new URLSearchParams(window.location.search)
+  const estudio = parametros.get('estudio')
+  const serieUid = parametros.get('serie')
+  const respuestaSerie = await fetch(`/dicomweb/estudios/${estudio}/series/${serieUid}`)
   const serie = await respuestaSerie.json()
   const rutaSerie = `/dicom-web/studies/${serie.studyInstanceUid}/series/${serie.seriesInstanceUid}`
 

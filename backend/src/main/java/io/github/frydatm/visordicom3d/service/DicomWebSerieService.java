@@ -2,7 +2,11 @@ package io.github.frydatm.visordicom3d.service;
 
 import io.github.frydatm.visordicom3d.model.Corte;
 import io.github.frydatm.visordicom3d.model.Serie;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -16,28 +20,28 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+
 @Service
 public class DicomWebSerieService {
 
     // Bloque A: a quién le pido y con qué herramientas, ahor ale estoy pidiendo al servidor local de orthanc
     private static final String SERVIDOR =
             "http://localhost:8042/dicom-web";
-    private static final String STUDY_UID =
-            "2.16.840.1.113669.632.20.1211.10000098591";
-    private static final String SERIES_UID =
-            "1.2.840.113704.1.111.5692.1127829280.6";
 
     private final HttpClient cliente = HttpClient.newHttpClient();
     private final ObjectMapper mapper = JsonMapper.builder().build();
 
     // Bloque B: pedir la lista de instancias y armar la Serie
-    public Serie leerSerie() throws IOException, InterruptedException {
+    public Serie leerSerie(String estudio, String serie) throws IOException, InterruptedException {
         String url = SERVIDOR
-                + "/studies/" + STUDY_UID
-                + "/series/" + SERIES_UID
+                + "/studies/" + estudio
+                + "/series/" + serie
                 + "/instances?includefield=00080060&includefield=00200032";
 
         JsonNode instancias = mapper.readTree(pedirTexto(url));
+        if (instancias.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe la serie " + serie);
+        }
 
         List<Corte> cortes = new ArrayList<>();
         for (JsonNode instancia : instancias) {
@@ -47,8 +51,8 @@ public class DicomWebSerieService {
 
         JsonNode primera = instancias.get(0);
         return new Serie(
-                STUDY_UID,
-                SERIES_UID,
+                estudio,
+                serie,
                 valor(primera, "00080060").asString(),
                 cortes.size(),
                 cortes);
@@ -78,25 +82,7 @@ public class DicomWebSerieService {
         return respuesta.body();
     }
 
-    // Bloque F: la imagen de un corte (WADO-RS)
-    public byte[] leerCortePng(int numero) throws IOException, InterruptedException {
-        String uid = buscarUid(numero);
-        if (uid == null) {
-            return null;                                   // ese número no está en la serie
-        }
-        String url = SERVIDOR + "/studies/" + STUDY_UID + "/series/" + SERIES_UID
-                + "/instances/" + uid + "/rendered";
-        return pedirBytes(url);
-    }
-
-    private String buscarUid(int numero) throws IOException, InterruptedException {
-        for (Corte corte : leerSerie().cortes()) {        // reutilizo lo de A5.2.2
-            if (corte.numero() == numero) {
-                return corte.nombre();                     // aquí guardé el SOPInstanceUID
-            }
-        }
-        return null;
-    }
+    // Bloque F: la imagen de un corte (WADO-RS): borrado
 
     // Bloque G: el GET que trae bytes (mi PruebaBytes hecho método)
     private byte[] pedirBytes(String url) throws IOException, InterruptedException {

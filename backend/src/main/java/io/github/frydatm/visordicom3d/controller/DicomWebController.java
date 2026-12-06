@@ -20,20 +20,9 @@ public class DicomWebController {
         this.dicomWebSerieService = dicomWebSerieService;
     }
 
-    // Bloque B: GET /dicomweb/serie → la Serie armada con datos de Orthanc, en JSON
-    @GetMapping("/dicomweb/serie")
-    public Serie serie() throws IOException, InterruptedException {
-        return dicomWebSerieService.leerSerie();
-    }
-
-    // Bloque C: GET /dicomweb/serie/cortes/200/imagen → el corte 200, traído de Orthanc, como PNG
-    @GetMapping("/dicomweb/serie/cortes/{numero}/imagen")
-    public ResponseEntity<byte[]> imagen(@PathVariable int numero)
-            throws IOException, InterruptedException {
-        byte[] png = dicomWebSerieService.leerCortePng(numero);
-        if (png == null) {
-            return ResponseEntity.notFound().build();                          // 404
-        }
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png); // 200 + "es un PNG"
+    // Bloque B: GET /dicomweb/estudios/{estudio}/series/{serie} → la Serie armada con datos que vienen de la url del navegador
+    @GetMapping("/dicomweb/estudios/{estudio}/series/{serie}")
+    public Serie serie(@PathVariable String estudio,@PathVariable String serie) throws IOException, InterruptedException {
+        return dicomWebSerieService.leerSerie(estudio, serie);
     }
 }
