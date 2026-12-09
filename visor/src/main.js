@@ -24,7 +24,7 @@ async function main() {
   const serieUid = parametros.get('serie')
   const respuestaSerie = await fetch(`/dicomweb/estudios/${estudio}/series/${serieUid}`)
   const serie = await respuestaSerie.json()
-  const rutaSerie = `/dicom-web/studies/${serie.studyInstanceUid}/series/${serie.seriesInstanceUid}`
+  const rutaSerie = `/dicomweb/estudios/${serie.studyInstanceUid}/series/${serie.seriesInstanceUid}`
 
   // 3. WADO: metadatos de los 361 cortes, en una sola petición a Orthanc
   const respuestaMeta = await fetch(`${rutaSerie}/metadata`)
@@ -38,7 +38,7 @@ async function main() {
 
   // 4. Un imageId por corte, en el orden de MI lista
   const imageIds = serie.cortes.map((corte) => {
-    const imageId = `wadors:${window.location.origin}${rutaSerie}/instances/${corte.nombre}/frames/1`
+    const imageId = `wadors:${window.location.origin}${rutaSerie}/instancias/${corte.nombre}/frames/1`
     wadors.metaDataManager.add(imageId, metadatosPorUid.get(corte.nombre))
     return imageId
   })

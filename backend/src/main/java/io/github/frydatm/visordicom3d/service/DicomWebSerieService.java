@@ -57,6 +57,24 @@ public class DicomWebSerieService {
                 cortes.size(),
                 cortes);
     }
+    // Bloque B2: la metadata de toda la serie (el JSON de Orthanc, tal cual, para Cornerstone)
+    public String leerMetadata(String estudio, String serie) throws IOException, InterruptedException {
+        String url = SERVIDOR
+                + "/studies/" + estudio
+                + "/series/" + serie
+                + "/metadata";
+        return pedirTexto(url);   // si la serie no existe, pedirTexto ya lanza el 404
+    }
+
+    // Bloque B3: un frame (los píxeles crudos en su paquete multipart, tal cual, para Cornerstone)
+    public HttpResponse<byte[]> leerFrame(String estudio, String serie, String instancia, String frame) throws IOException, InterruptedException {
+        String url = SERVIDOR
+                + "/studies/" + estudio
+                + "/series/" + serie
+                + "/instances/" + instancia
+                + "/frames/" + frame;
+        return pedirBytes(url);   // la respuesta completa: bytes + Content-Type con el boundary
+    }
 
     // Bloque C: de una instancia del JSON, un Corte
     private Corte leerCorte(JsonNode instancia) {
@@ -65,6 +83,7 @@ public class DicomWebSerieService {
                 valor(instancia, "00200013").asInt(),               // InstanceNumber
                 instancia.get("00200032").get("Value").get(2).asDouble()); // z de ImagePositionPatient
     }
+    
 
     // Bloque D: el primer valor de un tag
     private JsonNode valor(JsonNode nodo, String tag) {
@@ -79,22 +98,31 @@ public class DicomWebSerieService {
                 .build();
         HttpResponse<String> respuesta =
                 cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
+        if (respuesta.statusCode() == 404) {                    // Orthanc no lo encontró → mi backend dice 404
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Orthanc no encontró " + url);
+        }
+        if (respuesta.statusCode() != 200) {                    // cualquier otra falla de Orthanc → 500
+            throw new IOException("Orthanc respondió " + respuesta.statusCode() + " a " + url);
+        }
         return respuesta.body();
     }
 
     // Bloque F: la imagen de un corte (WADO-RS): borrado
 
     // Bloque G: el GET que trae bytes (mi PruebaBytes hecho método)
-    private byte[] pedirBytes(String url) throws IOException, InterruptedException {
+    private HttpResponse<byte[]> pedirBytes(String url) throws IOException, InterruptedException {
         HttpRequest peticion = HttpRequest.newBuilder()
                 .uri(URI.create(url))
-                .header("Accept", "image/png")
+                .header("Accept", "multipart/related; type=application/octet-stream; transfer-syntax=*")
                 .build();
         HttpResponse<byte[]> respuesta =
                 cliente.send(peticion, HttpResponse.BodyHandlers.ofByteArray());
+        if (respuesta.statusCode() == 404) {                    // Orthanc no lo encontró → mi backend dice 404
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Orthanc no encontró " + url);
+        }
         if (respuesta.statusCode() != 200) {
             throw new IOException("Orthanc respondió " + respuesta.statusCode() + " a " + url);
         }
-        return respuesta.body();
+        return respuesta;
     }
 }

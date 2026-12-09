@@ -9,7 +9,7 @@ export default defineConfig({
   // Recepcionista: reenvía según cómo empieza la ruta
   server: {
     proxy: {
-      '/dicom-web': 'http://localhost:8042', // Orthanc: metadatos y píxeles
+      //'/dicom-web': 'http://localhost:8042', // Orthanc: metadatos y píxeles
       '/dicomweb': 'http://localhost:8080',  // mi backend: lista de cortes
     },
   },
