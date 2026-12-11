@@ -1,7 +1,9 @@
 package io.github.frydatm.visordicom3d.service;
 
 import io.github.frydatm.visordicom3d.model.Corte;
+import io.github.frydatm.visordicom3d.model.Estudio;
 import io.github.frydatm.visordicom3d.model.Serie;
+import io.github.frydatm.visordicom3d.model.SerieResumen;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -74,6 +76,52 @@ public class DicomWebSerieService {
                 + "/instances/" + instancia
                 + "/frames/" + frame;
         return pedirBytes(url);   // la respuesta completa: bytes + Content-Type con el boundary
+    }
+    // B4: Leer los estudios disponibles en el servidor
+    public List<Estudio> leerEstudios() throws IOException, InterruptedException {
+        String url = SERVIDOR + "/studies";
+        JsonNode estudiosJson = mapper.readTree(pedirTexto(url));
+
+        List<Estudio> estudios = new ArrayList<>();
+        for (JsonNode estudioJson : estudiosJson) {
+            estudios.add(leerEstudio(estudioJson));
+        }
+        return estudios;   // si Orthanc no tiene estudios, regresa la lista vacía (no es error)
+    }
+    // B5: las series de un estudio
+// B5: las series de un estudio
+    public List<SerieResumen> leerSeries(String estudio) throws IOException, InterruptedException {
+    String url = SERVIDOR + "/studies/" + estudio + "/series";
+    JsonNode seriesJson = mapper.readTree(pedirTexto(url));
+
+    List<SerieResumen> series = new ArrayList<>();
+    for (JsonNode serieJson : seriesJson) {
+        series.add(leerSerieResumen(serieJson));
+    }
+    return series;
+}
+
+// Bloque C3: de una serie del JSON, un SerieResumen
+    private SerieResumen leerSerieResumen(JsonNode serieJson) {
+    return new SerieResumen(
+            valor(serieJson, "0020000E").asString(),
+            valor(serieJson, "0008103E").asString(),
+            valor(serieJson, "00080060").asString(),
+            valor(serieJson, "00200011").asInt(),
+            valor(serieJson, "00201209").asInt()      
+    );
+}
+
+    // Bloque C2: de un estudio del JSON, un Estudio (solo los datos que elegí)
+    private Estudio leerEstudio(JsonNode estudioJson) {
+        return new Estudio(
+                valor(estudioJson, "0020000D").asString(),                    // StudyInstanceUID
+                valor(estudioJson, "00100010").get("Alphabetic").asString(),  // PatientName
+                valor(estudioJson, "00080020").asString(),                    // StudyDate
+                valor(estudioJson, "00080061").asString(),                    // ModalitiesInStudy
+                valor(estudioJson, "00201206").asInt(),                       // NumberOfStudyRelatedSeries
+                valor(estudioJson, "00201208").asInt(),                       // NumberOfStudyRelatedInstances
+                valor(estudioJson, "00080090").get("Alphabetic").asString()); // ReferringPhysicianName
     }
 
     // Bloque C: de una instancia del JSON, un Corte

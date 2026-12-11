@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>visor</title>
+  </head>
+  <body>
+    <h1>Visor DICOM</h1>
+    <p id="estado">Cargando…</p>
+    <div>
+      <button id="btnVentana">Ventana</button>
+      <button id="btnDesplazar">Desplazar</button>
+    </div>
+    <div id="visor" style="width: 512px; height: 512px; background: black;"></div>
+    <div>
+    <input id="barraCortes" type="range" min="0" value="0" style="width: 512px;" />
+    <span id="numCorte"></span>
+    </div>
+    <script type="module" src="/src/visor.js"></script>
+  </body>
+</html>

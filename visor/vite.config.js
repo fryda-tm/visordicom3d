@@ -8,6 +8,8 @@ export default defineConfig({
 
   // Recepcionista: reenvía según cómo empieza la ruta
   server: {
+    // Vigilar cambios preguntando cada rato (el aviso normal de macOS no le estaba llegando a Vite)
+    watch: { usePolling: true, interval: 300 },
     proxy: {
       //'/dicom-web': 'http://localhost:8042', // Orthanc: metadatos y píxeles
       '/dicomweb': 'http://localhost:8080',  // mi backend: lista de cortes

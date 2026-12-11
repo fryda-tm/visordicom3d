@@ -1,23 +1,46 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>visor</title>
+    <title>Estudios</title>
   </head>
   <body>
-    <h1>Visor DICOM</h1>
+    <h1>Visor DICOM: estudios</h1>
     <p id="estado">Cargando…</p>
-    <div>
-      <button id="btnVentana">Ventana</button>
-      <button id="btnDesplazar">Desplazar</button>
-    </div>
-    <div id="visor" style="width: 512px; height: 512px; background: black;"></div>
-    <div>
-    <input id="barraCortes" type="range" min="0" value="0" style="width: 512px;" />
-    <span id="numCorte"></span>
-    </div>
-    <script type="module" src="/src/main.js"></script>
+
+    <!-- 1. Tabla de estudios: lista.js llena el tbody con GET /dicomweb/estudios -->
+    <h2>Estudios</h2>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>Paciente</th>
+          <th>Fecha</th>
+          <th>Modalidad</th>
+          <th>Series</th>
+          <th>Cortes</th>
+          <th>Médico solicitante</th>
+        </tr>
+      </thead>
+      <tbody id="tablaEstudios"></tbody>
+    </table>
+
+    <!-- 2. Tabla de series: vacía hasta que se da clic en un estudio -->
+    <h2>Series</h2>
+    <p id="estadoSeries">Elige un estudio para ver sus series.</p>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>Número</th>
+          <th>Descripción</th>
+          <th>Modalidad</th>
+          <th>Cortes</th>
+        </tr>
+      </thead>
+      <tbody id="tablaSeries"></tbody>
+    </table>
+
+    <script type="module" src="/src/lista.js"></script>
   </body>
 </html>

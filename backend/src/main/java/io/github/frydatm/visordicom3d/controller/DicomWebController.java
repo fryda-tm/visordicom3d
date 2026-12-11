@@ -1,6 +1,8 @@
 package io.github.frydatm.visordicom3d.controller;
 
+import io.github.frydatm.visordicom3d.model.Estudio;
 import io.github.frydatm.visordicom3d.model.Serie;
+import io.github.frydatm.visordicom3d.model.SerieResumen;
 import io.github.frydatm.visordicom3d.service.DicomWebSerieService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
 import java.net.http.HttpResponse;
+import java.util.List;
 
 @RestController
 public class DicomWebController {
@@ -20,6 +23,16 @@ public class DicomWebController {
     public DicomWebController(DicomWebSerieService dicomWebSerieService) {
         this.dicomWebSerieService = dicomWebSerieService;
     }
+    @GetMapping("/dicomweb/estudios")
+    public List<Estudio> estudios() throws IOException, InterruptedException{
+        return dicomWebSerieService.leerEstudios();
+    }
+
+    @GetMapping("/dicomweb/estudios/{estudio}/series")
+    public List<SerieResumen> series(@PathVariable String estudio) throws IOException, InterruptedException {
+        return dicomWebSerieService.leerSeries(estudio);
+    }
+        
 
     // Bloque B: GET /dicomweb/estudios/{estudio}/series/{serie} → la Serie armada con datos que vienen de la url del navegador
     @GetMapping("/dicomweb/estudios/{estudio}/series/{serie}")
