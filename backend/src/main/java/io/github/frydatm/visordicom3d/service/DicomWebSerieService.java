@@ -38,20 +38,22 @@ public class DicomWebSerieService {
         String url = SERVIDOR
                 + "/studies/" + estudio
                 + "/series/" + serie
-                + "/instances?includefield=00080060&includefield=00200032";
+                + "/instances?includefield=00080060&includefield=00200032&includefield=00200037";
 
         JsonNode instancias = mapper.readTree(pedirTexto(url));
         if (instancias.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe la serie " + serie);
         }
 
+        JsonNode primera = instancias.get(0);
+        double[] normal = normal(primera);          // hacia dónde se apilan los cortes de ESTA serie
+
         List<Corte> cortes = new ArrayList<>();
         for (JsonNode instancia : instancias) {
-            cortes.add(leerCorte(instancia));
+            cortes.add(leerCorte(instancia, normal));
         }
-        cortes.sort(Comparator.comparingDouble(Corte::z));
+        cortes.sort(Comparator.comparingDouble(Corte::posicion));
 
-        JsonNode primera = instancias.get(0);
         return new Serie(
                 estudio,
                 serie,
@@ -125,17 +127,38 @@ public class DicomWebSerieService {
     }
 
     // Bloque C: de una instancia del JSON, un Corte
-    private Corte leerCorte(JsonNode instancia) {
+    private Corte leerCorte(JsonNode instancia, double[] normal) {
         return new Corte(
                 valor(instancia, "00080018").asString(),            // SOPInstanceUID
                 valor(instancia, "00200013").asInt(),               // InstanceNumber
-                instancia.get("00200032").get("Value").get(2).asDouble()); // z de ImagePositionPatient
+                distancia(instancia, normal));                      // posición a lo largo de la normal, en mm
     }
     
 
     // Bloque D: el primer valor de un tag
     private JsonNode valor(JsonNode nodo, String tag) {
         return nodo.get(tag).get("Value").get(0);
+    }
+    // Bloque D2: la normal de la serie (hacia dónde se apilan los cortes)
+    // La orientación trae 6 números: flecha de las filas (f) y flecha de las columnas (c).
+    // La normal es la flecha perpendicular a las dos: el producto cruz f × c.
+    private double[] normal(JsonNode instancia) {
+        JsonNode o = instancia.get("00200037").get("Value");
+        double fx = o.get(0).asDouble(), fy = o.get(1).asDouble(), fz = o.get(2).asDouble();
+        double cx = o.get(3).asDouble(), cy = o.get(4).asDouble(), cz = o.get(5).asDouble();
+        return new double[] {
+            fy * cz - fz * cy,
+            fz * cx - fx * cz,
+            fx * cy - fy * cx
+        };
+    }
+
+    // Bloque D3: qué tan lejos está un corte a lo largo de la normal (producto punto posición · normal)
+    private double distancia(JsonNode instancia, double[] normal) {
+        JsonNode p = instancia.get("00200032").get("Value");   // las 3 coordenadas: x, y, z
+        return p.get(0).asDouble() * normal[0]
+             + p.get(1).asDouble() * normal[1]
+             + p.get(2).asDouble() * normal[2];
     }
 
     // Bloque E: hacer el GET y regresar el texto
@@ -155,7 +178,7 @@ public class DicomWebSerieService {
         return respuesta.body();
     }
 
-    // Bloque F: la imagen de un corte (WADO-RS): borrado
+  
 
     // Bloque G: el GET que trae bytes (mi PruebaBytes hecho método)
     private HttpResponse<byte[]> pedirBytes(String url) throws IOException, InterruptedException {
